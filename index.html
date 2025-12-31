@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MHDogrul 2025 Gezi Rotası</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+
+    <style>
+        body { margin: 0; padding: 0; }
+        #map { height: 100vh; width: 100%; }
+        
+        /* Pop-up Fotoğraf Stili */
+        .popup-content { text-align: center; width: 220px; font-family: sans-serif; }
+        .popup-img { 
+            width: 100%; 
+            height: auto; 
+            border-radius: 5px; 
+            margin-top: 5px; 
+            border: 1px solid #ddd;
+            max-height: 300px;
+            object-fit: cover;
+        }
+        .popup-title { font-weight: bold; font-size: 14px; color: #333; margin-bottom: 2px; }
+        .popup-date { font-size: 11px; color: #666; display: block; margin-bottom: 5px; }
+
+        /* Yol tarifi panelini gizle */
+        .leaflet-routing-container { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+
+    <script>
+        // 1. Haritayı Türkiye genelini görecek şekilde başlat
+        var map = L.map('map').setView([39.0, 35.5], 6);
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+
+        // 2. Veri Grupları (CSV verilerine göre düzenlenmiştir)
+        var gruplar = [
+            {
+                ad: "Güneydoğu Turu (Urfa - Mardin)",
+                renk: "#d32f2f", // Kırmızı
+                noktalar: [
+                    {yer: "Şanlıurfa Balıklıgöl", lat: 37.147757, lng: 38.78524, foto: "balıklıgöl.jpg", tarih: "31.01.2025"},
+                    {yer: "Göbeklitepeden ovaya", lat: 37.222827, lng: 38.920896, foto: "göbeklitepe.jpg", tarih: "31.01.2025"},
+                    {yer: "Göbeklitepede Ağaç", lat: 37.223278, lng: 38.922789, foto: "göbeklitepeağaç.jpg", tarih: "31.01.2025"},
+                    {yer: "Mardin Ulu Camii", lat: 37.312701, lng: 40.739036, foto: "mardinulucami.jpg", tarih: "31.01.2025"},
+                    {yer: "Dara Antik Kenti", lat: 37.177691, lng: 40.948405, foto: "daraantikkenti.jpg", tarih: "31.01.2025"},
+                    {yer: "Mardine Veda", lat: 37.424783, lng: 41.334749, foto: "mardineveda.jpg", tarih: "31.01.2025"},
+                    {yer: "Ahmet Arif Edebiyat Müzesi", lat: 37.912992, lng: 40.235660, foto: "diyarbakırdabiz.jpg", tarih: "31.01.2025"}
+                ]
+            },
+            {
+                ad: "Doğu Anadolu (Narman - Erzurum - Artvin)",
+                renk: "#7b1fa2", // Mor
+                noktalar: [
+                    {yer: "Narman Kızıl Peribacaları", lat: 40.299177, lng: 41.872997, foto: "narmanperibacaları.jpg", tarih: "23.02.2025"},
+                    {yer: "Narman Kızıl Peribacaları Ağaç", lat: 40.299506, lng: 41.872385, foto: "narmanperibacalarıağaç.jpg", tarih: "23.02.2025"},
+
+                    {yer: "Kalortepe Uzun Pozalama 1", lat: 40.030696, lng: 41.214697, foto: "kalortepeuzunpozlama1.jpg", tarih: "21.04.2025"},
+                    {yer: "Atatürk Üni. Anıt Alanı", lat: 39.900375, lng: 41.248021, foto: "atatürkanıtalanıçocuklar.JPG", tarih: "17.05.2025"},
+                    {yer: "Unutulmaz Açılış Tiyatro Oyunu", lat: 39.894741, lng: 41.237870, foto: "tiyatro.JPG", tarih: "21.05.2025"},
+
+                    {yer: "Eylem'in Mezuniyeti", lat: 39.894410, lng: 41.236779, foto: "eylemmezuniyet.jpg", tarih: "21.05.2025"}
+                ]
+            },
+            {
+                ad: "Gürcistan Gezisi",
+                renk: "#1976d2", // Mavi
+                noktalar: [
+                    {yer: "Kral Vakhtang Gorgasali Heykeli", lat: 41.690302, lng: 44.810701, foto: "KralVakhtangGorgasali'ninheykeli.jpg", tarih: "25.05.2025"},
+                    {yer: "Metekhn Meryem Ana Kilisesi", lat: 41.690251, lng: 44.811484, foto: "MetekhMeryemAnaDoğuşuKilisesi.jpg", tarih: "25.05.2025"},
+                    {yer: "Dağ Manzarası", lat: 41.688033, lng: 44.806914, foto: "Dağmanzarası.jpg", tarih: "25.05.2025"},
+
+                    {yer: "Gürcistan'nın Annesi Heykeli", lat: 41.687994, lng: 44.805556, foto: "GürcistanınAnnesiHeykeli.jpg", tarih: "25.05.2025"},
+                    {yer: "Saat Kulesi", lat: 41.695746, lng: 44.806469, foto: "SaatKulesi.jpg", tarih: "25.05.2025"},
+                    {yer: "Saat Kulesindeki Papaz", lat: 41.696587, lng: 44.806456, foto: "saatkulesindekipapaz.jpg", tarih: "25.05.2025"},
+                    {yer: "Aşıklar Köprüsü Tabelası", lat: 41.687695, lng: 44.810755, foto: "AşıklarKöprüsüTabelasıanagliffot .jpg", tarih: "25.05.2025"},
+                    {yer: "Gürcistan Tarihi Kronoloji Abidesi", lat: 41.770486, lng: 44.810220, foto: "GürcistanTarihiKronolojiAbidesi.jpg", tarih: "25.05.2025"},
+                    {yer: "Svetitshoveli Katedrali", lat: 41.842028, lng: 44.720126, foto: "SvetitshoveliKatedraligiderken.jpg", tarih: "25.05.2025"},
+                    {yer: "Svetitshoveli Katedrali Modeli", lat: 41.842309, lng: 44.720230, foto: "SvetitshoveliKatedralimodelianaglif.jpg", tarih: "25.05.2025"},
+                    {yer: "Stalin Müzesi", lat: 41.987256, lng: 44.113417, foto: "StalinMüzesi1.jpg", tarih: "25.05.2025"},
+                    {yer: "Stalin", lat: 41.987164, lng: 44.113528, foto: "StalinMüzesi2.jpg", tarih: "25.05.2025"},
+                    {yer: "Borjomi", lat: 41.839831, lng: 43.386936, foto: "Borjomi.jpg", tarih: "25.05.2025"}
+                ]
+            },
+            {
+                ad: "İstanbul Gezisi",
+                renk: "#f57c00", // Turuncu
+                noktalar: [
+                    {yer: "Güzelim", lat: 41.033924, lng: 28.946399, foto: "Güzelimİle.jpg", tarih: "30.08.2025"},
+                    {yer: "Sevda Gazozcusu", lat: 41.033400, lng: 28.946459, foto: "HazarSevdaGazozcusu.jpg", tarih: "30.08.2025"},
+                    {yer: "Balıkçılar", lat: 41.018624, lng: 28.971920, foto: "galataKöprüsü.JPG", tarih: "30.08.2025"},
+                    {yer: "Denizin Huzurunda", lat: 41.036666, lng: 29.029249, foto: "OrtaköyeDoğru.jpg", tarih: "01.09.2025"},
+                    {yer: "Kız Kulesinde Doğru", lat: 41.020609, lng: 29.007248, foto: "MartılarlaKızKulesi.jpg", tarih: "02.09.2025"},
+                    {yer: "Kız Kulesinde Gün Batımı", lat: 41.021038, lng: 29.004159, foto: "Kızkulesinden.jpg", tarih: "02.09.2025"},
+                    {yer: "Beşiktaş Stadı", lat: 41.038433, lng: 28.995013, foto: "KartalYuvası.jpg", tarih: "03.09.2025"},
+                    {yer: "Karaköy İskelesi", lat: 41.021074, lng: 28.977505, foto: "Karaköyİskelesi.jpg", tarih: "03.09.2025"},
+                    {yer: "Kamondo Merdivenleri", lat: 41.023908, lng: 28.973708, foto: "HenriCartier BressonGibi.jpg", tarih: "03.09.2025"},
+                    {yer: "Galata Kulesi", lat: 41.025519, lng: 28.974177, foto: "TopkapıyaDoğru.jpg", tarih: "03.09.2025"}
+                ]
+            },
+            {
+                ad: "Antalya (Merkez & İbradı)",
+                renk: "#388e3c", // Yeşil
+                noktalar: [
+                    {yer: "Hadrian Kapısı", lat: 36.885252, lng: 30.708538, foto: "oldtownfestivalionuncuyılıcyanotype1.jpg", tarih: "11.10.2025"},
+                    {yer: "Karaali Parkı", lat: 36.880590, lng: 30.703718, foto: "Antalyailkgezim1.jpg", tarih: "11.10.2025"},
+                    {yer: "Park Sokak", lat: 36.880596, lng: 30.704844, foto: "Antalyailkgezim2.jpg", tarih: "11.10.2025"},
+                    {yer: "Antalya Lisesi", lat: 36.883997, lng: 30.709347, foto: "Antalyalisesimola.jpg", tarih: "15.10.2025"},
+                    {yer: "Akdeniz Üni. Hastanesi", lat: 36.897838, lng: 30.661470, foto: "odaarkadaşımhastaneziyareti.jpg", tarih: "15.10.2025"},
+                    {yer: "İbradı Pazar", lat: 37.096210, lng: 31.596500, foto: "İbradpazar.jpg", tarih: "17.10.2025"},
+                    {yer: "İbradı Pazar", lat: 37.096243, lng: 31.596552, foto: "ibradısakinleri.jpg", tarih: "17.10.2025"},
+                    {yer: "İbradı Ağaç", lat: 37.092805, lng: 31.596965, foto: "Arabastıkağacı.jpg", tarih: "17.10.2025"},
+                    {yer: "İbradı Sokaklar", lat: 37.073948, lng: 31.581266, foto: "ibradıtamir.jpg", tarih: "17.10.2025"},
+                    {yer: "İbradı Sokaklar", lat: 37.073089, lng: 31.583268, foto: "ibradıtüfekçilersokak.jpg", tarih: "17.10.2025"},
+                    {yer: "Meltem Kapısı", lat: 36.891351, lng: 30.663867, foto: "Antalyaetkinliğegiderken1.jpg", tarih: "21.12.2025"}
+                ]
+            }
+        ];
+
+        // 3. Döngü ile Grupları Haritaya Ekle
+        gruplar.forEach(function(grup) {
+            
+            var yolNoktalari = [];
+
+            // a. İşaretçileri (Marker) ekle
+            grup.noktalar.forEach(function(nokta) {
+                var coord = L.latLng(nokta.lat, nokta.lng);
+                yolNoktalari.push(coord); // Yol hesaplaması için listeye ekle
+
+                var marker = L.marker(coord).addTo(map);
+                
+                // Pop-up içeriği
+                var popupIcerik = `
+                    <div class="popup-content">
+                        <div class="popup-title">${nokta.yer}</div>
+                        <span class="popup-date">${nokta.tarih}</span>
+                        <img src="${nokta.foto}" class="popup-img" alt="${nokta.yer}" onerror="this.src='https://via.placeholder.com/200x150?text=Foto+Bulunamadı'">
+                    </div>
+                `;
+                marker.bindPopup(popupIcerik);
+            });
+
+            // b. Routing (Yol Takibi) Çizgisi
+            // En az 2 nokta varsa yol çiz
+            if (yolNoktalari.length > 1) {
+                L.Routing.control({
+                    waypoints: yolNoktalari,
+                    router: L.Routing.osrmv1({
+                        serviceUrl: 'https://router.project-osrm.org/route/v1'
+                    }),
+                    lineOptions: {
+                        styles: [{ color: grup.renk, opacity: 0.8, weight: 5 }]
+                    },
+                    createMarker: function() { return null; }, // Varsayılan mavi pinleri kapat
+                    addWaypoints: false,       // Kullanıcı müdahalesini kapat
+                    draggableWaypoints: false,
+                    fitSelectedRoutes: false,  // Zoom'u bozmasın
+                    show: false                // Yol tarifi kutusunu gösterme
+                }).addTo(map);
+            }
+        });
+
+    </script>
+</body>
+</html>
